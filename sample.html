@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>sample</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 16px;
+                text-align: center;
+            }
+            #view canvas,
+            #view img {
+                width: 100%;
+                max-width: 60%;
+                image-rendering: pixelated;
+            }
+        </style>
+    </head>
+    <body>
+        <pre id="fps" style="text-align: left; white-space: pre-wrap"></pre>
+        <div id="view"></div>
+
+        <pre id="log" style="text-align: left; white-space: pre-wrap"></pre>
+        <script>
+            // ほかのスクリプトより先に、単独のブロックで登録する
+            function log(text) {
+                var el = document.getElementById("log");
+                el.appendChild(document.createTextNode(text + "\r\n"));
+            }
+            function logError(e) {
+                log("error: " + ((e && (e.message || e.description)) || e));
+            }
+            window.onerror = function (message, source, line) {
+                log("error: " + message + " (" + source + " : " + line + ")");
+            };
+        </script>
+        <script src="nocanvasgl-math.es5.js"></script>
+        <script src="nocanvasgl-raster.es5.js"></script>
+        <script src="nocanvasgl-output.es5.js"></script>
+
+        <script>
+            var fpsText = document.getElementById("fps");
+            var frameCount = 0; // frameは組み込みの window.framesになるってよ
+            var last = 0;
+
+            function updateFps(time) {
+                frameCount++;
+                if (time - last >= 1000) {
+                    fpsText.innerText =
+                        ((frameCount * 1000) / (time - last)).toFixed(1) +
+                        " fps";
+                    frameCount = 0;
+                    last = time;
+                }
+            }
+        </script>
+        <script>
+            // 型付き配列がない古いエンジンは遅いので、解像度を半分にする
+            var SCALE = typeof Float32Array === "undefined" ? 0.5 : 1;
+            var W = 320 * SCALE;
+            var H = 240 * SCALE;
+            var dc = NCGL.createDrawContext(W, H);
+            var angle = 0;
+            var presenter = NCGL.createPresenter(
+                document.getElementById("view"),
+                {
+                    onError: logError,
+                    // URL の末尾に ?canvas を付けると canvas で表示する (比較用)
+                    canvas: location.search.indexOf("canvas") >= 0
+                }
+            );
+
+            var points = [
+                [-1, -1, -1],
+                [1, -1, -1],
+                [1, 1, -1],
+                [-1, 1, -1],
+                [-1, -1, 1],
+                [1, -1, 1],
+                [1, 1, 1],
+                [-1, 1, 1]
+            ];
+            var faces = [
+                [0, 1, 2, 3],
+                [5, 4, 7, 6],
+                [4, 0, 3, 7],
+                [1, 5, 6, 2],
+                [3, 2, 6, 7],
+                [4, 5, 1, 0]
+            ];
+            var colors = [
+                [0.9, 0.3, 0.3],
+                [0.3, 0.8, 0.4],
+                [0.3, 0.5, 0.9],
+                [0.95, 0.8, 0.2],
+                [0.7, 0.4, 0.9],
+                [0.2, 0.8, 0.8]
+            ];
+
+            function vertexShader(v) {
+                var p = NCGL.rotateXVec3(NCGL.rotateYVec3(v, angle), angle * 0.6);
+                return NCGL.viewToClip(
+                    NCGL.translateZVec3(p, 4),
+                    260 * SCALE,
+                    W,
+                    H
+                );
+            }
+
+            function makeMaterial(color) {
+                return {
+                    color: color,
+                    cull: true,
+                    fragmentShader: function (bary, depth, out) {
+                        var light = Math.min(1, 3.5 / depth);
+                        var c = this.color;
+                        out[0] = c[0] * light;
+                        out[1] = c[1] * light;
+                        out[2] = c[2] * light;
+                        return out;
+                    }
+                };
+            }
+
+            // Array.prototype.map がないので for で作る
+            var materials = [];
+            for (var n = 0; n < colors.length; n++) {
+                materials.push(makeMaterial(colors[n]));
+            }
+
+            function render(time) {
+                updateFps(time);
+
+                angle = time * 0.0009;
+                NCGL.clear(dc, [0.1, 0.1, 0.12, 1]);
+
+                // 8頂点を1回だけ変換する
+                var clip = NCGL.transformVertices(vertexShader, points);
+
+                for (var i = 0; i < faces.length; i++) {
+                    var f = faces[i];
+                    NCGL.drawIndexedTriangles(dc, materials[i], clip, [
+                        f[0],
+                        f[1],
+                        f[2],
+                        f[0],
+                        f[2],
+                        f[3]
+                    ]);
+                }
+            }
+
+            presenter.start(dc, render);
+        </script>
+    </body>
+</html>

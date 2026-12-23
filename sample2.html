@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>NoCanvasGL EGUI - No Canvas, No WebGL</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 18px 10px 28px 10px;
+                background: #04060e;
+                color: #cfe3ff;
+                font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+                text-align: center;
+            }
+            h1 {
+                margin: 0 0 2px 0;
+                font-size: 30px;
+                letter-spacing: 4px;
+                color: #ffffff;
+            }
+            h1 .pink { color: #ff5fa2; }
+            h1 .cyan { color: #37c8e8; }
+            .sub {
+                margin: 0 0 14px 0;
+                font-size: 13px;
+                color: #8fa8cc;
+                letter-spacing: 1px;
+            }
+            #stage {
+                position: relative;
+                width: 94%;
+                max-width: 980px;
+                margin: 0 auto;
+                border: 1px solid #26355c;
+                background: #050812;
+                min-height: 240px;
+            }
+            #view canvas,
+            #view img {
+                display: block;
+                width: 100%;
+                height: auto;
+                image-rendering: pixelated;
+            }
+            .overlay {
+                position: absolute;
+                font-size: 12px;
+                color: #d9ecff;
+                text-shadow: 1px 1px 2px #000000;
+                pointer-events: none;
+            }
+            #hud {
+                left: 10px;
+                bottom: 8px;
+                text-align: left;
+                font-family: Consolas, "Courier New", monospace;
+            }
+            #badge {
+                right: 10px;
+                top: 8px;
+                text-align: right;
+                letter-spacing: 2px;
+                color: #ffd9ec;
+            }
+            .hint {
+                margin-top: 12px;
+                font-size: 12px;
+                color: #7288ad;
+            }
+            #log {
+                max-width: 980px;
+                margin: 10px auto 0 auto;
+                text-align: left;
+                white-space: pre-wrap;
+                color: #ff9a9a;
+                font-size: 12px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>NoCanvasGL <span class="pink">EGUI</span> <span class="cyan">DEMO</span></h1>
+        <p class="sub">NO CANVAS / NO WEBGL / ES5 SOFTWARE RASTERIZER &mdash; Internet Explorer でも動くやつ</p>
+
+        <div id="stage">
+            <div id="view"></div>
+            <div id="badge" class="overlay">TORUS KNOT ISLAND</div>
+            <div id="hud" class="overlay">loading...</div>
+        </div>
+
+        <p class="hint">ドラッグ: カメラ / ホイール: ズーム / ダブルクリック or R: リセット / Space: 一時停止 / Q: 画質切替 (自動調整あり)</p>
+        <pre id="log"></pre>
+
+        <script>
+            function log(text) {
+                var el = document.getElementById("log");
+                el.appendChild(document.createTextNode(text + "\r\n"));
+            }
+            window.onerror = function (message, source, line) {
+                log("error: " + message + " (" + source + " : " + line + ")");
+            };
+        </script>
+        <script src="nocanvasgl-math.es5.js"></script>
+        <script src="nocanvasgl-raster.es5.js"></script>
+        <script src="nocanvasgl-output.es5.js"></script>
+        <script src="sample2.js"></script>
+        <script>
+            setTimeout(function () {
+                if (!window.EGUI) {
+                    var hud = document.getElementById("hud");
+                    if (hud) hud.innerHTML = "sample2.js が読み込めてない";
+                    log("sample2.js が読み込めていない。sample2.html と同じフォルダに " +
+                        "sample2.js と nocanvasgl-*.es5.js があるか確認してください");
+                }
+            }, 3000);
+        </script>
+    </body>
+</html>
