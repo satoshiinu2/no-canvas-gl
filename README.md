@@ -1,4 +1,4 @@
-# no-canvas-gl
+# NoCanvasGL
 
 CanvasもWebGLも使わずに3Dを描く、ES5のソフトウェアラスタライザ。
 型付き配列すらない古いブラウザ（JScript時代のIEなど）でも動くことを目標にしています。
