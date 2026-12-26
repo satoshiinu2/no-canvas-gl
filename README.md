@@ -5,6 +5,8 @@ CanvasもWebGLも使わずに3Dを描く、ES5のソフトウェアラスタラ�
 
 *An ES5 software rasterizer that draws 3D without Canvas or WebGL — even in browsers too old for typed arrays.*
 
+![デモシーン（sample2.html）: 地形の島・トーラス結び目・湖面反射](docs/demo.png)
+
 ## なぜ
 
 「動かないはずの場所で動かす」のが目的です。CanvasもWebGLもない環境では普通3D描画は諦めるところですが、ピクセルバッファを自分で持ち、三角形を1ピクセルずつ塗り、完成した絵をBMPにして `<img>` に流し込めば、表示手段が画像しかないブラウザでも3Dが出せます。
